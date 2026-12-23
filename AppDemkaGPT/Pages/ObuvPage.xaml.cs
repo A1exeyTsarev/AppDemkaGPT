@@ -26,6 +26,8 @@ namespace AppDemkaGPT.Pages
 
             try
             {
+                // За время оформления заказа остатки могли измениться на другом компьютере.
+                AppConnect.Refresh();
                 FilterBox.Items.Add("Все категории");
                 foreach (var category in AppConnect.model01.Categories.OrderBy(x => x.CategoryName))
                     FilterBox.Items.Add(category.CategoryName);
@@ -34,6 +36,8 @@ namespace AppDemkaGPT.Pages
                 products = AppConnect.model01.Products.Include("Manufacturers")
                     .Include("Subcategories.Categories").Include("StockItems.OrderItems.Orders")
                     .Include("StockItems.Sizes").OrderBy(x => x.Id).ToList();
+                foreach (var item in CartPage.Items)
+                    item.StockItems = AppConnect.model01.StockItems.Find(item.StockItemId);
                 Load();
             }
             catch (Exception ex)

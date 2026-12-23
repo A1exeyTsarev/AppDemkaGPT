@@ -11,6 +11,13 @@ namespace AppDemkaGPT.Pages
     public partial class CartPage : Page
     {
         public static List<OrderItems> Items = new List<OrderItems>();
+        private static int? customerId;
+
+        public static void ClearCart()
+        {
+            Items.Clear();
+            customerId = null;
+        }
 
         public CartPage()
         {
@@ -21,7 +28,7 @@ namespace AppDemkaGPT.Pages
                 try
                 {
                     CustomerBox.ItemsSource = AppConnect.model01.Users.OrderBy(x => x.Surname).ToList();
-                    CustomerBox.SelectedValue = LoginPage.CurrentUserId;
+                    CustomerBox.SelectedValue = customerId ?? LoginPage.CurrentUserId;
                 }
                 catch (Exception ex)
                 {
@@ -51,7 +58,9 @@ namespace AppDemkaGPT.Pages
             }
             if (step == 0)
                 Items.Remove(item);
-            else if (item.Quantity + step < 1 || item.Quantity + step > item.StockItems.Quantity)
+            else if (item.StockItems.Quantity == 0)
+                AppConnect.Error("Размер закончился. Удалите позицию из корзины.");
+            else if (item.Quantity + step < 1 || (step > 0 && item.Quantity >= item.StockItems.Quantity))
                 AppConnect.Error("Допустимо от 1 до " + item.StockItems.Quantity + " пар. Для удаления нажмите «Удалить позицию».");
             else
                 item.Quantity += step;
@@ -75,6 +84,8 @@ namespace AppDemkaGPT.Pages
 
         private void Back_Click(object sender, RoutedEventArgs e)
         {
+            if (LoginPage.IsStaff)
+                customerId = (int?)CustomerBox.SelectedValue;
             AppFrame.MainFrame.Navigate(new ObuvPage());
         }
 
@@ -82,7 +93,7 @@ namespace AppDemkaGPT.Pages
         {
             if (LoginPage.CurrentUserId != 0 && AppConnect.Confirm("Очистить корзину и вернуться в каталог?"))
             {
-                Items.Clear();
+                ClearCart();
                 AppFrame.MainFrame.Navigate(new ObuvPage());
             }
         }
@@ -106,16 +117,19 @@ namespace AppDemkaGPT.Pages
                 }
                 client = (int)CustomerBox.SelectedValue;
             }
-            if (!AppConnect.Confirm("Оформить заказ? " + TbSum.Text))
+            string customer = LoginPage.IsStaff ? CustomerBox.Text : LoginPage.CurrentUserName;
+            if (!AppConnect.Confirm("Оформить заказ?\nКлиент — " + customer + "\n" + TbSum.Text))
                 return;
             try
             {
                 SaveOrder(client);
-                Items.Clear();
-                AppConnect.Refresh();
+                ClearCart();
                 MessageBox.Show("Заказ оформлен.", "Заказ", MessageBoxButton.OK, MessageBoxImage.Information);
                 if (LoginPage.IsStaff)
+                {
+                    AppConnect.Refresh();
                     AppFrame.MainFrame.Navigate(new OrdersPage());
+                }
                 else
                     AppFrame.MainFrame.Navigate(new ObuvPage());
             }
@@ -142,7 +156,7 @@ namespace AppDemkaGPT.Pages
                 {
                     var stock = db.StockItems.Find(item.StockItemId);
                     if (stock == null || item.Quantity < 1 || item.Quantity > stock.Quantity)
-                        throw new InvalidOperationException("Остаток изменился. Удалите позицию и выберите размер заново.");
+                        throw new InvalidOperationException("Остаток изменился. Вернитесь в каталог и проверьте доступные размеры.");
                     decimal price = stock.Products.PriceOn(order.OrderDate);
                     if (price != item.PricePerUnit)
                         throw new InvalidOperationException("Цена изменилась. Добавьте товар в корзину заново.");

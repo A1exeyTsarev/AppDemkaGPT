@@ -11,6 +11,7 @@ namespace AppDemkaGPT.Pages
     public partial class OrderInfoPage : Page
     {
         private int orderId;
+        private DateTime savedDate;
 
         public OrderInfoPage(int id)
         {
@@ -32,7 +33,8 @@ namespace AppDemkaGPT.Pages
                     .Include("OrderItems.StockItems.Sizes").Single(x => x.Id == orderId);
                 TbOrder.Text = "№ " + order.OrderNumber + " от " + order.OrderDate.ToString("dd.MM.yyyy") +
                     " · " + order.Users.FullName;
-                OrderDate.SelectedDate = order.OrderDate.Date;
+                savedDate = order.OrderDate.Date;
+                OrderDate.SelectedDate = savedDate;
                 ListItems.ItemsSource = order.OrderItems.ToList();
                 TbSum.Text = "Итого — " + order.OrderItems.Sum(x => x.Sum).ToString("N2") + " ₽";
             }
@@ -50,6 +52,7 @@ namespace AppDemkaGPT.Pages
 
         private void DateError(object sender, DatePickerDateValidationErrorEventArgs e)
         {
+            OrderDate.SelectedDate = savedDate;
             AppConnect.Error("Введите существующую дату в формате ДД.ММ.ГГГГ.");
         }
 
@@ -62,7 +65,8 @@ namespace AppDemkaGPT.Pages
                 AppConnect.Error("Выберите дату начиная с 01.01.1753.");
                 return;
             }
-            Save(OrderDate.SelectedDate, null);
+            if (OrderDate.SelectedDate != savedDate)
+                Save(OrderDate.SelectedDate, null);
         }
 
         private void Delete_Click(object sender, RoutedEventArgs e)
@@ -102,7 +106,7 @@ namespace AppDemkaGPT.Pages
             {
                 var order = db.Orders.Single(x => x.Id == id);
                 if (date.HasValue)
-                    order.OrderDate = date.Value;
+                    order.OrderDate = date.Value.Date.Add(order.OrderDate.TimeOfDay);
                 if (itemId.HasValue)
                 {
                     if (order.OrderItems.Count == 1)

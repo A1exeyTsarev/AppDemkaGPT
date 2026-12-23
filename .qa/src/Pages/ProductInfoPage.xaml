@@ -1,0 +1,39 @@
+﻿<Page x:Class="AppDemkaGPT.Pages.ProductInfoPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Карточка товара" Background="White" Language="ru-RU" FontFamily="Calibri" FontSize="17">
+    <DockPanel Margin="18,12">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal">
+            <Button Content="Назад в каталог" Click="Back_Click"/>
+            <Button Content="Корзина" Click="Cart_Click"/>
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <DockPanel Margin="10,24">
+                <Image Source="{Binding ImagePath}" Width="295" Height="265" Stretch="Uniform" VerticalAlignment="Top" Margin="0,0,26,0"/>
+                <StackPanel>
+                    <TextBlock Text="{Binding Caption}" TextWrapping="Wrap" FontWeight="Bold" FontSize="24"/>
+                    <TextBlock Text="{Binding Subcategories.Categories.CategoryName}"/>
+                    <TextBlock Text="{Binding Subcategories.SubcategoryName}"/>
+                    <TextBlock Text="{Binding SalePrice, StringFormat={}{0:N2} ₽}" FontSize="24" Margin="0,10"/>
+                    <TextBlock Text="{Binding Composition, StringFormat=Состав — {0}}" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,10"/>
+                    <TextBlock x:Name="TbSizes" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="TbAvailable" Margin="0,15,0,4"/>
+                    <WrapPanel x:Name="BuyPanel">
+                        <ComboBox x:Name="SizeBox" Width="140">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Sizes.SizeValue, StringFormat={}{0:0.#}}"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBlock Text="Пар" VerticalAlignment="Center" Margin="12,0,2,0"/>
+                        <TextBox x:Name="TbQuantity" Text="1" Width="65" MaxLength="9"/>
+                        <Button Content="В корзину" Background="#70B2AF" Click="Add_Click"/>
+                    </WrapPanel>
+                </StackPanel>
+            </DockPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Page>
+
+

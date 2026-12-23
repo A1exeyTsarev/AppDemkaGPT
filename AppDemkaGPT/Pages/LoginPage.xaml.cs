@@ -22,7 +22,7 @@ namespace AppDemkaGPT.Pages
             CurrentUserId = 0;
             CurrentUserName = "";
             CurrentRoleName = "";
-            CartPage.Items.Clear();
+            CartPage.ClearCart();
             AppConnect.Refresh();
         }
 
